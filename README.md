@@ -1,6 +1,6 @@
 # port-watcher
 
-Minimal Go module scaffold.
+<img width="141" height="215" alt="Screenshot 2025-09-03 at 7 18 19 PM" src="https://github.com/user-attachments/assets/277252b6-cdb4-4a20-b409-85aa801f7f7c" />
 
 ## Quick start
 
