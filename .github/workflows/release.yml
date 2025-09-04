@@ -1,0 +1,58 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    name: Build macOS app (${% raw %}{{ matrix.os }}{% endraw %})
+    strategy:
+      matrix:
+        os: [macos-13, macos-latest]
+    runs-on: ${% raw %}{{ matrix.os }}{% endraw %}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.21.x'
+
+      - name: Download deps
+        run: go mod download
+
+      - name: Package .app
+        run: make package-macos
+
+      - name: Compute vars
+        id: vars
+        shell: bash
+        run: |
+          echo "ARCH=$(uname -m)" >> "$GITHUB_OUTPUT"
+          echo "TAG=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Zip app
+        run: |
+          cd dist
+          zip -yr "PortWatcher-${% raw %}{{ steps.vars.outputs.TAG }}{% endraw %}-macOS-${% raw %}{{ steps.vars.outputs.ARCH }}{% endraw %}.zip" PortWatcher.app
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PortWatcher-${% raw %}{{ steps.vars.outputs.TAG }}{% endraw %}-macOS-${% raw %}{{ steps.vars.outputs.ARCH }}{% endraw %}
+          path: dist/PortWatcher-${% raw %}{{ steps.vars.outputs.TAG }}{% endraw %}-macOS-${% raw %}{{ steps.vars.outputs.ARCH }}{% endraw %}.zip
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/PortWatcher-${% raw %}{{ steps.vars.outputs.TAG }}{% endraw %}-macOS-${% raw %}{{ steps.vars.outputs.ARCH }}{% endraw %}.zip
+          draft: false
+          prerelease: ${% raw %}{{ contains(steps.vars.outputs.TAG, '-') }}{% endraw %}
+        env:
+          GITHUB_TOKEN: ${% raw %}{{ secrets.GITHUB_TOKEN }}{% endraw %}
+

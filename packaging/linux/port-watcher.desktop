@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Port Watcher
+Comment=Tray app to kill listening processes by port
+Exec=__APP_EXEC__
+Terminal=false
+X-GNOME-Autostart-enabled=true
+X-KDE-autostart-after=panel
+

@@ -1,0 +1,19 @@
+# Binaries
+bin/
+dist/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Tests and coverage
+*.test
+*.out
+coverage*
+
+# Modules
+vendor/
+
+# OS files
+.DS_Store

@@ -1,0 +1,14 @@
+[Unit]
+Description=Port Watcher tray app
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=__APP_EXEC__
+Restart=on-failure
+Environment=DISPLAY=%I
+
+[Install]
+WantedBy=default.target
+
